@@ -2223,7 +2223,7 @@ crocksdb_table_properties_collector_create(
     void* state, const char* (*name)(void*), void (*destruct)(void*),
     void (*add)(void*, const char* key, size_t key_len, const char* value,
                 size_t value_len, uint32_t entry_type, uint64_t seq,
-                uint64_t file_size),
+                uint64_t file_size, const uint64_t* raw_size),
     void (*finish)(void*, crocksdb_user_collected_properties_t* props));
 
 extern C_ROCKSDB_LIBRARY_API void crocksdb_table_properties_collector_destroy(
@@ -2732,8 +2732,6 @@ extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_dirname(
 extern C_ROCKSDB_LIBRARY_API uint64_t
 ctitandb_options_min_blob_size(ctitandb_options_t*);
 
-extern C_ROCKSDB_LIBRARY_API bool ctitandb_current_blob_raw_size(
-    uint64_t* size);
 extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_blob_raw_size_properties(
     ctitandb_options_t* opts, bool enabled);
 extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_min_blob_size(

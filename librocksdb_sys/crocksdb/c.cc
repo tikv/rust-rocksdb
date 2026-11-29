@@ -60,7 +60,6 @@
 #include "table/block_based/block_based_table_factory.h"
 #include "table/sst_file_writer_collectors.h"
 #include "table/table_reader.h"
-#include "titan/blob_raw_size.h"
 #include "titan/checkpoint.h"
 #include "titan/db.h"
 #include "titan/options.h"
@@ -5562,7 +5561,7 @@ struct crocksdb_table_properties_collector_t : public TablePropertiesCollector {
   void (*destruct_)(void*);
   void (*add_)(void*, const char* key, size_t key_len, const char* value,
                size_t value_len, uint32_t entry_type, uint64_t seq,
-               uint64_t file_size);
+               uint64_t file_size, const uint64_t* raw_size);
   void (*finish_)(void*, crocksdb_user_collected_properties_t* props);
 
   virtual ~crocksdb_table_properties_collector_t() { destruct_(state_); }
@@ -5571,7 +5570,16 @@ struct crocksdb_table_properties_collector_t : public TablePropertiesCollector {
                             EntryType entry_type, SequenceNumber seq,
                             uint64_t file_size) override {
     add_(state_, key.data(), key.size(), value.data(), value.size(),
-         static_cast<uint32_t>(entry_type), seq, file_size);
+         static_cast<uint32_t>(entry_type), seq, file_size, nullptr);
+    return Status::OK();
+  }
+
+  Status AddUserKeyWithTitanBlobRawSize(const Slice& key, const Slice& value,
+                                        EntryType entry_type,
+                                        SequenceNumber seq, uint64_t file_size,
+                                        uint64_t raw_size) override {
+    add_(state_, key.data(), key.size(), value.data(), value.size(),
+         static_cast<uint32_t>(entry_type), seq, file_size, &raw_size);
     return Status::OK();
   }
 
@@ -5595,7 +5603,7 @@ crocksdb_table_properties_collector_create(
     void* state, const char* (*name)(void*), void (*destruct)(void*),
     void (*add)(void*, const char* key, size_t key_len, const char* value,
                 size_t value_len, uint32_t entry_type, uint64_t seq,
-                uint64_t file_size),
+                uint64_t file_size, const uint64_t* raw_size),
     void (*finish)(void*, crocksdb_user_collected_properties_t* props)) {
   auto c = new crocksdb_table_properties_collector_t;
   c->state_ = state;
@@ -6860,10 +6868,6 @@ void ctitandb_options_set_dirname(ctitandb_options_t* opts, const char* name) {
 
 uint64_t ctitandb_options_min_blob_size(ctitandb_options_t* opts) {
   return opts->rep.min_blob_size;
-}
-
-bool ctitandb_current_blob_raw_size(uint64_t* size) {
-  return rocksdb::titandb::GetCurrentBlobRawSize(size);
 }
 
 void ctitandb_options_set_blob_raw_size_properties(ctitandb_options_t* opts,

@@ -1,9 +1,9 @@
 [submodule "rocksdb"]
 	path = librocksdb_sys/rocksdb
-	url = https://github.com/tikv/rocksdb.git
-	branch = 8.10.tikv
+	url = https://github.com/hbisheng/rocksdb.git
+	branch = bh-titan-raw-size-properties
 
 [submodule "titan"]
 	path = librocksdb_sys/libtitan_sys/titan
-	url = https://github.com/tikv/titan.git
-	branch = master
+	url = https://github.com/hbisheng/titan.git
+	branch = bh-titan-raw-size-properties

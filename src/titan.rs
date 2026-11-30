@@ -41,6 +41,11 @@ impl TitanDBOptions {
         unsafe { crocksdb_ffi::ctitandb_options_min_blob_size(self.inner) }
     }
 
+    /// Store raw value lengths in SST properties without changing BlobIndex or WAL.
+    pub fn set_blob_raw_size_properties(&mut self, enabled: bool) {
+        unsafe { crocksdb_ffi::ctitandb_options_set_blob_raw_size_properties(self.inner, enabled) }
+    }
+
     pub fn set_min_blob_size(&mut self, size: u64) {
         unsafe {
             crocksdb_ffi::ctitandb_options_set_min_blob_size(self.inner, size);

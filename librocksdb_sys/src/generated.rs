@@ -249,6 +249,8 @@ pub enum DBStatisticsTickerType {
     TitanGcFailure = 242,
     TitanGcSuccess = 243,
     TitanGcTriggerNext = 244,
+    TitanBlobRawSizeBackfillReads = 245,
+    TitanBlobRawSizeBackfillReadFailures = 246,
 }
 #[derive(Copy, Clone, Debug, Eq, PartialEq)]
 #[repr(u32)]

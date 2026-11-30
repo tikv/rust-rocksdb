@@ -89,6 +89,9 @@ pub extern "C" fn add<T: TablePropertiesCollector>(
         let handle = &mut *(handle as *mut TablePropertiesCollectorHandle<T>);
         let key = slice::from_raw_parts(key, key_len);
         let value = slice::from_raw_parts(value, value_len);
+        // The pointer is valid for this synchronous key/value callback. Preserve
+        // Some(u64::MAX) for an unknown hint; None means the legacy callback and
+        // lets consumers distinguish the new fallback from old estimation.
         handle.rep.add_with_titan_blob_raw_size(
             key,
             value,

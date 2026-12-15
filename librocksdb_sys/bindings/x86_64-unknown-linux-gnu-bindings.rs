@@ -1769,6 +1769,24 @@ extern "C" {
     );
 }
 extern "C" {
+    pub fn crocksdb_block_based_options_set_initial_auto_readahead_size(
+        options: *mut crocksdb_block_based_table_options_t,
+        size: usize,
+    );
+}
+extern "C" {
+    pub fn crocksdb_block_based_options_set_max_auto_readahead_size(
+        options: *mut crocksdb_block_based_table_options_t,
+        size: usize,
+    );
+}
+extern "C" {
+    pub fn crocksdb_block_based_options_set_num_file_reads_for_auto_readahead(
+        options: *mut crocksdb_block_based_table_options_t,
+        count: u64,
+    );
+}
+extern "C" {
     pub fn crocksdb_block_based_options_set_block_size_deviation(
         options: *mut crocksdb_block_based_table_options_t,
         block_size_deviation: libc::c_int,

@@ -99,6 +99,34 @@ impl BlockBasedOptions {
         }
     }
 
+    /// Sets the initial automatic readahead size in bytes. Zero disables automatic readahead.
+    pub fn set_initial_auto_readahead_size(&mut self, size: usize) {
+        unsafe {
+            crocksdb_ffi::crocksdb_block_based_options_set_initial_auto_readahead_size(
+                self.inner, size,
+            );
+        }
+    }
+
+    /// Caps automatic readahead in bytes. Zero disables automatic readahead.
+    pub fn set_max_auto_readahead_size(&mut self, size: usize) {
+        unsafe {
+            crocksdb_ffi::crocksdb_block_based_options_set_max_auto_readahead_size(
+                self.inner, size,
+            );
+        }
+    }
+
+    /// Sets the number of sequential reads before automatic readahead starts.
+    /// Zero starts readahead on the first read.
+    pub fn set_num_file_reads_for_auto_readahead(&mut self, count: u64) {
+        unsafe {
+            crocksdb_ffi::crocksdb_block_based_options_set_num_file_reads_for_auto_readahead(
+                self.inner, count,
+            );
+        }
+    }
+
     pub fn set_index_type(&mut self, index_type: IndexType) {
         unsafe {
             crocksdb_ffi::crocksdb_block_based_options_set_index_type(self.inner, index_type);

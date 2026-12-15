@@ -2047,6 +2047,21 @@ void crocksdb_block_based_options_set_block_size(
   options->rep.block_size = block_size;
 }
 
+void crocksdb_block_based_options_set_initial_auto_readahead_size(
+    crocksdb_block_based_table_options_t* options, size_t size) {
+  options->rep.initial_auto_readahead_size = size;
+}
+
+void crocksdb_block_based_options_set_max_auto_readahead_size(
+    crocksdb_block_based_table_options_t* options, size_t size) {
+  options->rep.max_auto_readahead_size = size;
+}
+
+void crocksdb_block_based_options_set_num_file_reads_for_auto_readahead(
+    crocksdb_block_based_table_options_t* options, uint64_t count) {
+  options->rep.num_file_reads_for_auto_readahead = count;
+}
+
 void crocksdb_block_based_options_set_block_size_deviation(
     crocksdb_block_based_table_options_t* options, int block_size_deviation) {
   options->rep.block_size_deviation = block_size_deviation;

@@ -767,6 +767,15 @@ crocksdb_block_based_options_set_metadata_block_size(
 extern C_ROCKSDB_LIBRARY_API void crocksdb_block_based_options_set_block_size(
     crocksdb_block_based_table_options_t* options, size_t block_size);
 extern C_ROCKSDB_LIBRARY_API void
+crocksdb_block_based_options_set_initial_auto_readahead_size(
+    crocksdb_block_based_table_options_t* options, size_t size);
+extern C_ROCKSDB_LIBRARY_API void
+crocksdb_block_based_options_set_max_auto_readahead_size(
+    crocksdb_block_based_table_options_t* options, size_t size);
+extern C_ROCKSDB_LIBRARY_API void
+crocksdb_block_based_options_set_num_file_reads_for_auto_readahead(
+    crocksdb_block_based_table_options_t* options, uint64_t count);
+extern C_ROCKSDB_LIBRARY_API void
 crocksdb_block_based_options_set_block_size_deviation(
     crocksdb_block_based_table_options_t* options, int block_size_deviation);
 extern C_ROCKSDB_LIBRARY_API void

@@ -679,6 +679,18 @@ extern "C" {
         block_options: *mut DBBlockBasedTableOptions,
         block_size: size_t,
     );
+    pub fn crocksdb_block_based_options_set_initial_auto_readahead_size(
+        block_options: *mut DBBlockBasedTableOptions,
+        size: size_t,
+    );
+    pub fn crocksdb_block_based_options_set_max_auto_readahead_size(
+        block_options: *mut DBBlockBasedTableOptions,
+        size: size_t,
+    );
+    pub fn crocksdb_block_based_options_set_num_file_reads_for_auto_readahead(
+        block_options: *mut DBBlockBasedTableOptions,
+        count: u64,
+    );
     pub fn crocksdb_block_based_options_set_block_size_deviation(
         block_options: *mut DBBlockBasedTableOptions,
         block_size_deviation: c_int,

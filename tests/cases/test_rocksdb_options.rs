@@ -29,6 +29,48 @@ use rocksdb::{
 use super::tempdir_with_prefix;
 
 #[test]
+fn test_block_based_auto_readahead() {
+    for &(initial, max, reads) in &[(16384, 131072, 5), (0, 0, 0)] {
+        let path = tempdir_with_prefix("_rust_rocksdb_auto_readahead");
+        let mut opts = DBOptions::new();
+        opts.create_if_missing(true);
+        let mut table = BlockBasedOptions::new();
+        table.set_initial_auto_readahead_size(initial);
+        table.set_max_auto_readahead_size(max);
+        table.set_num_file_reads_for_auto_readahead(reads);
+        let mut cf = ColumnFamilyOptions::new();
+        cf.set_block_based_table_factory(&table);
+        let _db = DB::open_cf(opts, path.path().to_str().unwrap(), vec![("default", cf)]).unwrap();
+
+        // Check the effective native table options persisted by RocksDB.
+        let file = std::fs::read_dir(path.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .filter(|p| {
+                p.file_name()
+                    .unwrap()
+                    .to_str()
+                    .unwrap()
+                    .starts_with("OPTIONS-")
+            })
+            .max()
+            .unwrap();
+        let options = std::fs::read_to_string(file).unwrap();
+        for expected in &[
+            format!("initial_auto_readahead_size={}", initial),
+            format!("max_auto_readahead_size={}", max),
+            format!("num_file_reads_for_auto_readahead={}", reads),
+        ] {
+            assert!(
+                options.lines().any(|l| l.trim() == expected),
+                "{}",
+                expected
+            );
+        }
+    }
+}
+
+#[test]
 fn test_set_num_levels() {
     let path = tempdir_with_prefix("_rust_rocksdb_test_set_num_levels");
     let mut opts = DBOptions::new();

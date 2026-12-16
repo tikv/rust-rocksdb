@@ -6871,7 +6871,7 @@ uint64_t ctitandb_options_min_blob_size(ctitandb_options_t* opts) {
 }
 
 void ctitandb_options_set_blob_raw_size_properties(ctitandb_options_t* opts,
-                                                   bool enabled) {
+                                                   unsigned char enabled) {
   opts->rep.enable_blob_raw_size_properties = enabled;
 }
 

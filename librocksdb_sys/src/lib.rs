@@ -2942,7 +2942,7 @@ extern "C" {
     pub fn ctitandb_options_min_blob_size(opts: *mut DBTitanDBOptions) -> u64;
     pub fn ctitandb_options_set_blob_raw_size_properties(
         opts: *mut DBTitanDBOptions,
-        enabled: bool,
+        enabled: c_uchar,
     );
     pub fn ctitandb_options_set_min_blob_size(opts: *mut DBTitanDBOptions, size: u64);
     pub fn ctitandb_options_blob_file_compression(opts: *mut DBTitanDBOptions)

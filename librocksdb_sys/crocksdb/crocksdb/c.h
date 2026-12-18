@@ -2732,7 +2732,7 @@ extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_dirname(
 extern C_ROCKSDB_LIBRARY_API uint64_t
 ctitandb_options_min_blob_size(ctitandb_options_t*);
 
-extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_blob_raw_size_properties(
+extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_enable_blob_raw_size(
     ctitandb_options_t* opts, unsigned char enabled);
 extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_min_blob_size(
     ctitandb_options_t*, uint64_t size);

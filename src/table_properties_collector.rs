@@ -28,8 +28,7 @@ pub trait TablePropertiesCollector {
     /// Will be called when a new key/value pair is inserted into the table.
     fn add(&mut self, key: &[u8], value: &[u8], entry_type: DBEntryType, seq: u64, file_size: u64);
 
-    /// Optional raw length for this exact entry. Some(u64::MAX) is unknown;
-    /// None means the builder did not provide Titan size information.
+    /// The original blob length, or None when unavailable. Zero is a known length.
     fn add_with_titan_blob_raw_size(
         &mut self,
         key: &[u8],
@@ -90,14 +89,14 @@ pub extern "C" fn add<T: TablePropertiesCollector>(
         let key = slice::from_raw_parts(key, key_len);
         let value = slice::from_raw_parts(value, value_len);
         // Copy the hint while this synchronous callback's pointer is valid.
-        // Null becomes None; an unknown length remains Some(u64::MAX).
+        // A plain RocksDB builder can forward the C++ unknown sentinel.
         handle.rep.add_with_titan_blob_raw_size(
             key,
             value,
             mem::transmute(entry_type),
             seq,
             file_size,
-            raw_size.as_ref().copied(),
+            raw_size.as_ref().copied().filter(|&size| size != u64::MAX),
         );
     }
 }

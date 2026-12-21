@@ -543,6 +543,12 @@ extern C_ROCKSDB_LIBRARY_API void crocksdb_compact_range_cf_opt(
     crocksdb_compactoptions_t* opt, const char* start_key, size_t start_key_len,
     const char* limit_key, size_t limit_key_len);
 
+extern C_ROCKSDB_LIBRARY_API void crocksdb_compact_range_for_titan_backfill(
+    crocksdb_t* db, crocksdb_column_family_handle_t* cf,
+    const crocksdb_compactoptions_t* opt, const char* start_key,
+    size_t start_key_len, const char* limit_key, size_t limit_key_len,
+    char** errptr);
+
 extern C_ROCKSDB_LIBRARY_API void crocksdb_check_in_range(
     crocksdb_t* db, const char* start_key, size_t start_key_len,
     const char* limit_key, size_t limit_key_len, char** errptr);
@@ -2734,6 +2740,8 @@ ctitandb_options_min_blob_size(ctitandb_options_t*);
 
 extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_enable_blob_raw_size(
     ctitandb_options_t* opts, unsigned char enabled);
+extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_blob_raw_size_backfill(
+    ctitandb_options_t* opts, unsigned char mode, uint32_t rate);
 extern C_ROCKSDB_LIBRARY_API void ctitandb_options_set_min_blob_size(
     ctitandb_options_t*, uint64_t size);
 

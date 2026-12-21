@@ -1513,6 +1513,17 @@ void crocksdb_compact_range_cf_opt(
       (limit_key ? (b = Slice(limit_key, limit_key_len), &b) : nullptr));
 }
 
+void crocksdb_compact_range_for_titan_backfill(
+    crocksdb_t* db, crocksdb_column_family_handle_t* cf,
+    const crocksdb_compactoptions_t* opt, const char* start_key,
+    size_t start_key_len, const char* limit_key, size_t limit_key_len,
+    char** errptr) {
+  auto options = opt->rep;
+  options.titan_manual_backfill = true;
+  const Slice begin(start_key, start_key_len), end(limit_key, limit_key_len);
+  SaveError(errptr, db->rep->CompactRange(options, cf->rep, &begin, &end));
+}
+
 void crocksdb_check_in_range(crocksdb_t* db, const char* start_key,
                              size_t start_key_len, const char* limit_key,
                              size_t limit_key_len, char** errptr) {
@@ -6873,6 +6884,13 @@ uint64_t ctitandb_options_min_blob_size(ctitandb_options_t* opts) {
 void ctitandb_options_set_enable_blob_raw_size(ctitandb_options_t* opts,
                                                unsigned char enabled) {
   opts->rep.enable_blob_raw_size = enabled;
+}
+
+void ctitandb_options_set_blob_raw_size_backfill(
+    ctitandb_options_t* opts, unsigned char mode, uint32_t rate) {
+  opts->rep.blob_raw_size_backfill_mode =
+      static_cast<rocksdb::titandb::BlobRawSizeBackfillMode>(mode);
+  opts->rep.blob_raw_size_backfill_rate = rate;
 }
 
 void ctitandb_options_set_min_blob_size(ctitandb_options_t* opts,

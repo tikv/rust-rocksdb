@@ -41,6 +41,23 @@ impl TitanDBOptions {
         unsafe { crocksdb_ffi::ctitandb_options_min_blob_size(self.inner) }
     }
 
+    /// Record raw blob sizes in SSTs.
+    pub fn enable_blob_raw_size(&mut self, enabled: bool) {
+        unsafe {
+            crocksdb_ffi::ctitandb_options_set_enable_blob_raw_size(self.inner, enabled.into())
+        }
+    }
+
+    /// Allow extra reads during manual repair and startup recovery.
+    pub fn enable_blob_raw_size_backfill(&mut self, enabled: bool) {
+        unsafe {
+            crocksdb_ffi::ctitandb_options_set_enable_blob_raw_size_backfill(
+                self.inner,
+                enabled.into(),
+            )
+        }
+    }
+
     pub fn set_min_blob_size(&mut self, size: u64) {
         unsafe {
             crocksdb_ffi::ctitandb_options_set_min_blob_size(self.inner, size);

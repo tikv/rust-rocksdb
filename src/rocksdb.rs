@@ -1513,6 +1513,31 @@ impl DB {
         }
     }
 
+    /// Allow manual backfill in the requested range during the bottommost rewrite.
+    pub fn compact_range_for_titan_backfill(
+        &self,
+        cf: &CFHandle,
+        options: &CompactOptions,
+        start: &[u8],
+        end: &[u8],
+    ) -> Result<(), String> {
+        if !self.is_titan() {
+            return Err("Titan is disabled".into());
+        }
+        unsafe {
+            ffi_try!(crocksdb_compact_range_for_titan_backfill(
+                self.inner,
+                cf.inner,
+                options.inner,
+                start.as_ptr(),
+                start.len(),
+                end.as_ptr(),
+                end.len()
+            ));
+        }
+        Ok(())
+    }
+
     pub fn check_in_range(
         &self,
         start_key: Option<&[u8]>,

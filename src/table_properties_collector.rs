@@ -28,6 +28,19 @@ pub trait TablePropertiesCollector {
     /// Will be called when a new key/value pair is inserted into the table.
     fn add(&mut self, key: &[u8], value: &[u8], entry_type: DBEntryType, seq: u64, file_size: u64);
 
+    /// The original blob length, or None when unavailable. Zero is a known length.
+    fn add_with_titan_blob_raw_size(
+        &mut self,
+        key: &[u8],
+        value: &[u8],
+        entry_type: DBEntryType,
+        seq: u64,
+        file_size: u64,
+        _raw_size: Option<u64>,
+    ) {
+        self.add(key, value, entry_type, seq, file_size);
+    }
+
     /// Will be called when a table has already been built and is ready for
     /// writing the properties block.
     fn finish(&mut self) -> HashMap<Vec<u8>, Vec<u8>>;
@@ -69,14 +82,21 @@ pub extern "C" fn add<T: TablePropertiesCollector>(
     entry_type: u32,
     seq: u64,
     file_size: u64,
+    raw_size: *const u64,
 ) {
     unsafe {
         let handle = &mut *(handle as *mut TablePropertiesCollectorHandle<T>);
         let key = slice::from_raw_parts(key, key_len);
         let value = slice::from_raw_parts(value, value_len);
-        handle
-            .rep
-            .add(key, value, mem::transmute(entry_type), seq, file_size);
+        // Copy the hint while this synchronous callback's pointer is valid.
+        handle.rep.add_with_titan_blob_raw_size(
+            key,
+            value,
+            mem::transmute(entry_type),
+            seq,
+            file_size,
+            raw_size.as_ref().copied(),
+        );
     }
 }
 

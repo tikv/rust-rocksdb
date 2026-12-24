@@ -1513,6 +1513,17 @@ void crocksdb_compact_range_cf_opt(
       (limit_key ? (b = Slice(limit_key, limit_key_len), &b) : nullptr));
 }
 
+void crocksdb_compact_range_for_titan_backfill(
+    crocksdb_t* db, crocksdb_column_family_handle_t* cf,
+    const crocksdb_compactoptions_t* opt, const char* start_key,
+    size_t start_key_len, const char* limit_key, size_t limit_key_len,
+    char** errptr) {
+  auto options = opt->rep;
+  options.titan_manual_backfill = true;
+  const Slice begin(start_key, start_key_len), end(limit_key, limit_key_len);
+  SaveError(errptr, db->rep->CompactRange(options, cf->rep, &begin, &end));
+}
+
 void crocksdb_check_in_range(crocksdb_t* db, const char* start_key,
                              size_t start_key_len, const char* limit_key,
                              size_t limit_key_len, char** errptr) {
@@ -5561,7 +5572,7 @@ struct crocksdb_table_properties_collector_t : public TablePropertiesCollector {
   void (*destruct_)(void*);
   void (*add_)(void*, const char* key, size_t key_len, const char* value,
                size_t value_len, uint32_t entry_type, uint64_t seq,
-               uint64_t file_size);
+               uint64_t file_size, const uint64_t* raw_size);
   void (*finish_)(void*, crocksdb_user_collected_properties_t* props);
 
   virtual ~crocksdb_table_properties_collector_t() { destruct_(state_); }
@@ -5570,7 +5581,16 @@ struct crocksdb_table_properties_collector_t : public TablePropertiesCollector {
                             EntryType entry_type, SequenceNumber seq,
                             uint64_t file_size) override {
     add_(state_, key.data(), key.size(), value.data(), value.size(),
-         static_cast<uint32_t>(entry_type), seq, file_size);
+         static_cast<uint32_t>(entry_type), seq, file_size, nullptr);
+    return Status::OK();
+  }
+
+  Status AddUserKeyWithTitanBlobRawSize(const Slice& key, const Slice& value,
+                                        EntryType entry_type,
+                                        SequenceNumber seq, uint64_t file_size,
+                                        uint64_t raw_size) override {
+    add_(state_, key.data(), key.size(), value.data(), value.size(),
+         static_cast<uint32_t>(entry_type), seq, file_size, &raw_size);
     return Status::OK();
   }
 
@@ -5594,7 +5614,7 @@ crocksdb_table_properties_collector_create(
     void* state, const char* (*name)(void*), void (*destruct)(void*),
     void (*add)(void*, const char* key, size_t key_len, const char* value,
                 size_t value_len, uint32_t entry_type, uint64_t seq,
-                uint64_t file_size),
+                uint64_t file_size, const uint64_t* raw_size),
     void (*finish)(void*, crocksdb_user_collected_properties_t* props)) {
   auto c = new crocksdb_table_properties_collector_t;
   c->state_ = state;
@@ -6859,6 +6879,16 @@ void ctitandb_options_set_dirname(ctitandb_options_t* opts, const char* name) {
 
 uint64_t ctitandb_options_min_blob_size(ctitandb_options_t* opts) {
   return opts->rep.min_blob_size;
+}
+
+void ctitandb_options_set_enable_blob_raw_size(ctitandb_options_t* opts,
+                                               unsigned char enabled) {
+  opts->rep.enable_blob_raw_size = enabled;
+}
+
+void ctitandb_options_set_enable_blob_raw_size_backfill(
+    ctitandb_options_t* opts, unsigned char enabled) {
+  opts->rep.enable_blob_raw_size_backfill = enabled;
 }
 
 void ctitandb_options_set_min_blob_size(ctitandb_options_t* opts,

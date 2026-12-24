@@ -8,14 +8,6 @@ use std::ops::DerefMut;
 use std::ptr;
 use std::slice;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[repr(u8)]
-pub enum BlobRawSizeBackfillMode {
-    Off = 0,
-    Manual = 1,
-    Auto = 2,
-}
-
 pub struct TitanDBOptions {
     pub(crate) inner: *mut DBTitanDBOptions,
 }
@@ -56,10 +48,13 @@ impl TitanDBOptions {
         }
     }
 
-    /// Set the backfill policy and shared logical reads/s (0 = unlimited).
-    pub fn set_blob_raw_size_backfill(&mut self, mode: BlobRawSizeBackfillMode, rate: u32) {
+    /// Allow extra reads during manual repair and startup recovery.
+    pub fn enable_blob_raw_size_backfill(&mut self, enabled: bool) {
         unsafe {
-            crocksdb_ffi::ctitandb_options_set_blob_raw_size_backfill(self.inner, mode as u8, rate)
+            crocksdb_ffi::ctitandb_options_set_enable_blob_raw_size_backfill(
+                self.inner,
+                enabled.into(),
+            )
         }
     }
 

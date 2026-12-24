@@ -1513,7 +1513,7 @@ impl DB {
         }
     }
 
-    /// Allow manual backfill for all entries rewritten by this range compaction.
+    /// Allow manual backfill in the requested range during the bottommost rewrite.
     pub fn compact_range_for_titan_backfill(
         &self,
         cf: &CFHandle,

@@ -89,14 +89,13 @@ pub extern "C" fn add<T: TablePropertiesCollector>(
         let key = slice::from_raw_parts(key, key_len);
         let value = slice::from_raw_parts(value, value_len);
         // Copy the hint while this synchronous callback's pointer is valid.
-        // A plain RocksDB builder can forward the C++ unknown sentinel.
         handle.rep.add_with_titan_blob_raw_size(
             key,
             value,
             mem::transmute(entry_type),
             seq,
             file_size,
-            raw_size.as_ref().copied().filter(|&size| size != u64::MAX),
+            raw_size.as_ref().copied(),
         );
     }
 }

@@ -6886,11 +6886,9 @@ void ctitandb_options_set_enable_blob_raw_size(ctitandb_options_t* opts,
   opts->rep.enable_blob_raw_size = enabled;
 }
 
-void ctitandb_options_set_blob_raw_size_backfill(
-    ctitandb_options_t* opts, unsigned char mode, uint32_t rate) {
-  opts->rep.blob_raw_size_backfill_mode =
-      static_cast<rocksdb::titandb::BlobRawSizeBackfillMode>(mode);
-  opts->rep.blob_raw_size_backfill_rate = rate;
+void ctitandb_options_set_enable_blob_raw_size_backfill(
+    ctitandb_options_t* opts, unsigned char enabled) {
+  opts->rep.enable_blob_raw_size_backfill = enabled;
 }
 
 void ctitandb_options_set_min_blob_size(ctitandb_options_t* opts,
